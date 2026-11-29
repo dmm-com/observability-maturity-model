@@ -4,6 +4,18 @@
 
 各バージョンは、Gitタグおよび[GitHub Releases](https://github.com/dmm-com/observability-maturity-model/releases)と対応しています。日付は、対応するPRをmainへマージした日（v1.0.0は初回コミットの日）です。
 
+## [v2.0.0] - YYYY-MM-DD
+
+改善アクションプランの改善アクション（レベルアップの必須条件）を、成熟度モデルの各レベルの定義に合わせました。これまでは、到達先のレベルの定義と必須条件が食い違っていたり、上のレベルの内容が下のレベルの必須条件に置かれてレベルの順序が崩れていたりする箇所がありました。必須条件が変わるため、v1.x で評価した結果とは比較できません。比較する場合は、v2.0.0 の基準で評価し直してください。
+
+- データ収集と可視化：レベル3→レベル4の改善アクションに、データ収集・可視化のKPIの設定と測定を加えた（活用アクションから移動）（[#8](https://github.com/dmm-com/observability-maturity-model/pull/8)）
+- 開発・運用プロセスの整備と最適化：レベル3→レベル4の改善アクションを、コード品質・リリースのKPIの測定とリリース後の監視にした。成果物の品質チェックポイントは活用アクションへ移動（[#9](https://github.com/dmm-com/observability-maturity-model/pull/9)）
+- アラート最適化と障害対応：レベル3→レベル4の改善アクションをAIによる優先度付けと自動チューニングに、レベル4→レベル5を原因推定から対処アクションの実行までの自動化にした。深刻度分類（SEV）に応じた対応フローと異常兆候の検知は、それぞれ同じ遷移の活用アクションへ移動（[#10](https://github.com/dmm-com/observability-maturity-model/pull/10)）
+- ユーザー行動の理解と最適化：KPIの設定と改善施策のPDCAをレベル2→レベル3の改善アクションへ移し、レベル3→レベル4を機械学習による分類・予測とUIの動的な最適化に、レベル4→レベル5を行動分析から施策適用までのフィードバックループの自動化にした。外した記述は前後の遷移の活用アクション・注意点メモへ移動（[#11](https://github.com/dmm-com/observability-maturity-model/pull/11)）
+- 継続的な改善と最適化：目標（KPI）の設定と改善プロセスの明文化をレベル2→レベル3の改善アクションへ移し、レベル3→レベル4をKPI・ログデータによる改善サイクルの測定・評価にした。レベル4→レベル5の改善アクションの1文目（KPI達成状況や改善活動の効果を可視化・共有する場）は、レベル4の内容になるため、レベル3→レベル4の活用アクションへ移動。外した記述は前後の遷移の活用アクション・注意点メモへ移動。成熟度モデルのレベル4の具体例の「自動で改善ポイントを特定」を、レベル5と重なるため「分析結果から改善ポイントを特定」に修正（[#12](https://github.com/dmm-com/observability-maturity-model/pull/12)）
+- 成熟度モデルのレベル定義（説明）、システムの信頼性管理、各評価項目のレベル1→レベル2は変更していない
+- 成熟度モデルと改善アクションプランのPDFを再生成
+
 ## [v1.3.0] - 2026-11-11
 
 - 改善アクションプランの活用アクションから、改善アクションと重複する記述を削除（[#6](https://github.com/dmm-com/observability-maturity-model/pull/6)）
@@ -24,6 +36,7 @@
 
 - 初回公開（成熟度モデルと改善アクションプランのCSV・PDF）
 
+[v2.0.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v2.0.0
 [v1.3.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.3.0
 [v1.2.1]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.2.1
 [v1.2.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.2.0
