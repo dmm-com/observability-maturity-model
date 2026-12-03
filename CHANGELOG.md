@@ -4,9 +4,9 @@
 
 各バージョンは、Gitタグおよび[GitHub Releases](https://github.com/dmm-com/observability-maturity-model/releases)と対応しています。日付は、対応するPRをmainへマージした日（v1.0.0は初回コミットの日）です。
 
-## [v2.0.0] - YYYY-MM-DD
+## [v1.4.0] - YYYY-MM-DD
 
-改善アクションプランの改善アクション（レベルアップの必須条件）を、成熟度モデルの各レベルの定義に合わせました。これまでは、到達先のレベルの定義と必須条件が食い違っていたり、上のレベルの内容が下のレベルの必須条件に置かれてレベルの順序が崩れていたりする箇所がありました。必須条件が変わるため、v1.x で評価した結果とは比較できません。比較する場合は、v2.0.0 の基準で評価し直してください。
+改善アクションプランの改善アクションを、成熟度モデルの各レベルの定義（説明）に合わせました。これまでは、到達先のレベルの定義と改善アクションが食い違っていたり、上のレベルの内容が下のレベルの改善アクションに置かれてレベルの順序が崩れていたりする箇所がありました。レベルの判定は成熟度モデルの説明に基づいて行うため、評価結果は変わらず、v1.3.0 以前の評価結果と比較できます。変わるのは、判定したレベルから次のレベルへ進むために示す施策です。
 
 - データ収集と可視化：レベル3→レベル4の改善アクションに、データ収集・可視化のKPIの設定と測定を加えた（活用アクションから移動）（[#8](https://github.com/dmm-com/observability-maturity-model/pull/8)）
 - 開発・運用プロセスの整備と最適化：レベル3→レベル4の改善アクションを、コード品質・リリースのKPIの測定とリリース後の監視にした。成果物の品質チェックポイントは活用アクションへ移動（[#9](https://github.com/dmm-com/observability-maturity-model/pull/9)）
@@ -37,7 +37,7 @@
 
 - 初回公開（成熟度モデルと改善アクションプランのCSV・PDF）
 
-[v2.0.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v2.0.0
+[v1.4.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.3.0
 [v1.2.1]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.2.1
 [v1.2.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.2.0
