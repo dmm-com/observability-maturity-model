@@ -17,15 +17,25 @@ Chrome は次の順で探す。見つからない場合は、環境変数 CHROME
 PDFには、実行した環境のフォントが埋め込まれる。OS やフォントが違うと文字の幅が変わり、
 1ページに収まらないことがある。その場合は scripts/verify_pdf.py が検出する
 （CONTRIBUTING.md の「PDFの更新について」を参照）。
+
+Chrome が出力するPDFは、フォントによって「用」「行」などの文字が、見た目は同じ康熙部首
+（U+2F64 など）として記録される。この状態のPDFは、Chrome のPDFビューアで「自動」などの語を
+検索できない（Acrobat では検索できる）。また、英単語の間の空白が制御文字（U+0001）として
+記録される。このため、生成後に、PDFの文字の対応表（ToUnicode）を書き換えて、通常の漢字と
+空白に直す（fix_text_mapping）。表示は変わらない。
 """
 
+import bisect
 import csv
 import html
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,6 +192,139 @@ def render_html(title, rows, config):
     out.append("</table>")
     return "\n".join(out)
 
+# 文字の対応表（ToUnicode）で、通常の漢字に直す対象。CJK 部首補助と康熙部首
+RADICAL_RANGES = ((0x2E80, 0x2EFF), (0x2F00, 0x2FDF))
+CMAP_SECTION = re.compile(r"(\d+) begin(bfchar|bfrange)\n(.*?)end\2\n", re.S)
+
+
+def fix_char(char):
+    """対応表の文字を、通常の文字に直す。康熙部首・部首補助は NFKC で対応する漢字に、U+0001 は空白にする。"""
+    code = ord(char)
+    if code == 0x01:
+        return " "
+    if any(low <= code <= high for low, high in RADICAL_RANGES):
+        normalized = unicodedata.normalize("NFKC", char)
+        if len(normalized) == 1:
+            return normalized
+    return char
+
+
+def fix_destination(destination_hex):
+    """対応表の変換先（UTF-16BE の16進数）を直す。"""
+    text = bytes.fromhex(destination_hex).decode("utf-16-be")
+    return "".join(fix_char(c) for c in text).encode("utf-16-be").hex().upper()
+
+
+def cmap_sections(kind, entries):
+    """対応表の bfchar・bfrange のセクションを書き出す（1セクション100件まで）。"""
+    out = []
+    for i in range(0, len(entries), 100):
+        chunk = entries[i : i + 100]
+        lines = "".join(" ".join(f"<{x}>" for x in entry) + "\n" for entry in chunk)
+        out.append(f"{len(chunk)} begin{kind}\n{lines}end{kind}\n")
+    return "".join(out)
+
+
+def fix_cmap(text):
+    """ToUnicode の対応表の文字列を、通常の漢字と空白を返すように書き換える。"""
+    chars, ranges = [], []
+    matches = list(CMAP_SECTION.finditer(text))
+    if not matches:
+        raise ValueError("対応表に bfchar・bfrange がありません")
+    for match in matches:
+        for line in match.group(3).splitlines():
+            parts = re.findall(r"<([0-9A-Fa-f]+)>", line)
+            if match.group(2) == "bfchar" and len(parts) == 2:
+                chars.append((parts[0], fix_destination(parts[1])))
+            elif match.group(2) == "bfrange" and len(parts) == 3:
+                low, high, destination = parts
+                count = int(high, 16) - int(low, 16) + 1
+                base = int(destination, 16)
+                simple = len(destination) == 4 and base + count <= 0xD800
+                if simple and any(fix_char(chr(base + i)) != chr(base + i) for i in range(count)):
+                    # 範囲の途中に直す文字がある場合は、1文字ずつの対応に展開する
+                    for i in range(count):
+                        source = f"{int(low, 16) + i:0{len(low)}X}"
+                        chars.append((source, fix_destination(f"{base + i:04X}")))
+                else:
+                    ranges.append((low, high, destination))
+            else:
+                raise ValueError(f"対応表の行を解釈できません: {line!r}")
+    head = text[: matches[0].start()]
+    tail = text[matches[-1].end() :]
+    return head + cmap_sections("bfchar", chars) + cmap_sections("bfrange", ranges) + tail
+
+
+def fix_text_mapping(data):
+    """PDF（バイト列）の文字の対応表（ToUnicode）を書き換え、xref を作り直したPDFを返す。
+
+    Chrome が出力するPDFは、旧形式の xref を1つだけ持ち、オブジェクトストリームを使わない。
+    この形式であることを確認できない場合は、書き換えずにエラーにする。
+    """
+    xref_match = re.search(rb"\nxref\n0 (\d+)\n", data)
+    start_match = re.search(rb"startxref\n(\d+)\n%%EOF\s*$", data)
+    if not xref_match or not start_match or b"/ObjStm" in data or data.count(b"\nxref\n") != 1:
+        sys.exit("想定外のPDFの構造です（旧形式の xref が1つのPDFだけに対応しています）。")
+    xref_start = xref_match.start() + 1
+    if int(start_match.group(1)) != xref_start:
+        sys.exit("PDFの xref の位置が startxref と一致しません。")
+
+    edits = []  # (置き換える範囲の開始, 終了, 置き換え後のバイト列)
+    for number in sorted({int(n) for n in re.findall(rb"/ToUnicode (\d+) 0 R", data)}):
+        match = re.search(rb"\n%d 0 obj\n<<([^>]*)>> stream\n" % number, data)
+        length = re.search(rb"/Length (\d+)", match.group(1)) if match else None
+        if not match or not length or b"/FlateDecode" not in match.group(1):
+            sys.exit(f"ToUnicode（オブジェクト {number}）の形式が想定と違います。")
+        start = match.end()
+        end = start + int(length.group(1))
+        if data[end : end + 10] != b"\nendstream":
+            sys.exit(f"ToUnicode（オブジェクト {number}）のストリームの長さが想定と違います。")
+        fixed = fix_cmap(zlib.decompress(data[start:end]).decode("ascii"))
+        compressed = zlib.compress(fixed.encode("ascii"))
+        dictionary = re.sub(rb"/Length \d+", b"/Length %d" % len(compressed), match.group(1))
+        edits.append((match.start(1), end, dictionary + b">> stream\n" + compressed))
+
+    # 置き換えた範囲より後ろのオブジェクトは、位置がずれる。ずれた量を、xref に反映する
+    starts = [e[0] for e in edits]
+    shifts, total = [], 0
+    for start, end, replacement in edits:
+        total += len(replacement) - (end - start)
+        shifts.append(total)
+
+    def new_offset(old_offset):
+        index = bisect.bisect_left(starts, old_offset)
+        return old_offset + (shifts[index - 1] if index else 0)
+
+    pieces, position = [], 0
+    for start, end, replacement in edits:
+        pieces.append(data[position:start])
+        pieces.append(replacement)
+        position = end
+    pieces.append(data[position:])
+    result = b"".join(pieces)
+
+    count = int(xref_match.group(1))
+    table_start = xref_match.end()
+    entries = []
+    for i in range(count):
+        entry = data[table_start + 20 * i : table_start + 20 * (i + 1)]
+        if len(entry) != 20 or entry[17:18] not in (b"n", b"f"):
+            sys.exit("PDFの xref の形式が想定と違います。")
+        if entry[17:18] == b"n":
+            entry = b"%010d" % new_offset(int(entry[:10])) + entry[10:]
+        entries.append(entry)
+    new_table_start = new_offset(table_start)
+    result = result[:new_table_start] + b"".join(entries) + result[new_table_start + 20 * count :]
+    result = re.sub(
+        rb"startxref\n\d+\n%%EOF\s*$", b"startxref\n%d\n%%%%EOF\n" % new_offset(xref_start), result
+    )
+
+    # 全オブジェクトの位置が、xref の記録と一致することを確認する
+    for i, entry in enumerate(entries):
+        if entry[17:18] == b"n" and not result.startswith(b"%d 0 obj\n" % i, int(entry[:10])):
+            sys.exit(f"書き換え後のPDFで、オブジェクト {i} の位置が xref と一致しません。")
+    return result
+
 
 def print_pdf(chrome, html_path, pdf_path, profile_dir):
     """Chrome（ヘッドレス）で HTML をPDFに印刷する。"""
@@ -210,6 +353,7 @@ def main():
             pdf_path = tmp_dir / f"{name}.pdf"
             html_path.write_text(render_html(rows[0][0], rows, config), encoding="utf-8")
             print_pdf(chrome, html_path, pdf_path, tmp_dir / "chrome-profile")
+            pdf_path.write_bytes(fix_text_mapping(pdf_path.read_bytes()))
             # 生成に成功したものだけを pdf/ に置く
             shutil.copyfile(pdf_path, PDF_DIR / f"{name}.pdf")
             print(f"生成しました: pdf/{name}.pdf")
