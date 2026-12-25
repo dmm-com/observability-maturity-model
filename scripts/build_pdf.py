@@ -9,10 +9,11 @@ CSVを正とし、PDFは派生物として扱う。CSVを HTML の表に変換�
 
 Chrome は次の順で探す。見つからない場合は、環境変数 CHROME に実行ファイルのパスを指定する。
     1. 環境変数 CHROME
-    2. macOS の Google Chrome
+    2. macOS・Windows の標準のインストール先の Google Chrome
     3. PATH 上の google-chrome・chromium など
 
-PDFには、実行した環境のフォントが埋め込まれる。フォントを揃えるため、macOS で生成する
+PDFには、実行した環境のフォントが埋め込まれる。OS やフォントが違うと文字の幅が変わり、
+1ページに収まらないことがある。その場合は scripts/verify_pdf.py が検出する
 （CONTRIBUTING.md の「PDFの更新について」を参照）。
 """
 
@@ -59,7 +60,7 @@ CSS = """
 @page {{ size: A4 landscape; margin: 6mm; }}
 body {{
   margin: 0;
-  font-family: "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif;
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
   font-size: {font_size}pt;
   line-height: 1.25;
 }}
@@ -85,15 +86,25 @@ td.name {{ font-weight: bold; }}
 """
 
 
-def find_chrome():
-    """Chrome の実行ファイルのパスを返す。"""
+def chrome_candidates():
+    """Chrome の実行ファイルの候補のパスを、優先順に返す。"""
     candidates = [
         os.environ.get("CHROME"),
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ]
-    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+    # Windows の標準のインストール先（システム全体・ユーザー単位）
+    for variable in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        base = os.environ.get(variable)
+        if base:
+            candidates.append(str(Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe"))
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
         candidates.append(shutil.which(name))
-    for path in candidates:
+    return candidates
+
+
+def find_chrome():
+    """Chrome の実行ファイルのパスを返す。"""
+    for path in chrome_candidates():
         if path and Path(path).is_file() and os.access(path, os.X_OK):
             return path
     sys.exit("Chrome が見つかりません。環境変数 CHROME に実行ファイルのパスを指定してください。")

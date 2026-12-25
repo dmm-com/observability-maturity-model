@@ -33,10 +33,11 @@ PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正と�
 
 ### 必要なもの
 
-- macOS: PDFには、生成した環境のフォント（Hiragino Sans）が埋め込まれます。見た目をそろえるため、macOSで生成します。
-- Google Chrome: ヘッドレスの印刷機能でPDFにします。`/Applications/Google Chrome.app` にない場合は、環境変数 `CHROME` に実行ファイルのパスを指定します。
+- Google Chrome: ヘッドレスの印刷機能でPDFにします。macOS・Windowsの標準のインストール先と、PATH上の `google-chrome`・`chromium` は自動で探します。見つからない場合は、環境変数 `CHROME` に実行ファイルのパスを指定します。
 - Python 3: 標準ライブラリだけで、PDFを生成します。
 - pypdf: PDFの確認にだけ使います。`pip install pypdf` でインストールします。
+
+OSは問いません。ただし、PDFには、生成した環境の日本語フォントが埋め込まれます。現在の `pdf/` のPDFは、macOSのHiragino Sansで生成しています。OSやフォントが違うと文字の幅が変わり、1ページに収まらなくなることがあります。その場合は、手順2の確認で分かります。`scripts/build_pdf.py` の `font_size` や `widths` を調整してください。
 
 ### 手順
 
@@ -52,12 +53,7 @@ PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正と�
     python3 scripts/verify_pdf.py
     ```
 
-3. 文字切れ・重なりがないことを、目視で確認します。PDFを画像にして、拡大して確認します。
-
-    ```bash
-    sips -s format png -Z 2600 pdf/observability-maturity-model.pdf --out /tmp/observability-maturity-model.png
-    sips -s format png -Z 2600 pdf/improvement-action-plan.pdf --out /tmp/improvement-action-plan.png
-    ```
+3. 文字切れ・重なりがないことを、目視で確認します。2つのPDFをPDFビューアで開き、拡大して確認します。
 
 PDFは、A4横の1ページに収めます。列幅と文字サイズは、`scripts/build_pdf.py` の `TARGETS` で、ファイルごとに決めています。CSVの行を増やすなどして1ページに収まらなくなった場合は、`font_size` を下げるか `widths` を調整します。なお、ChromeはPDFに作成日時を入れるため、再生成のたびにファイルは完全には一致しません（内容とレイアウトは同じです）。
 
