@@ -71,6 +71,7 @@ td {{
   white-space: pre-line;
   overflow-wrap: anywhere;
 }}
+td.top {{ border: none; }}
 td.title {{ font-weight: bold; font-size: 1.3em; }}
 td.heading {{ font-weight: bold; }}
 tr.header td {{
@@ -148,8 +149,8 @@ def render_html(title, rows, config):
         "".join(f'<col style="width:{w}%">' for w in widths),
     ]
     for i, row in enumerate(top):
-        css_class = "title" if i == 0 else "heading" if row[0].startswith("【") else ""
-        out.append(f'<tr><td colspan="{count}" class="{css_class}">{html.escape(row[0])}</td></tr>')
+        css_class = "top " + ("title" if i == 0 else "heading" if row[0].startswith("【") else "")
+        out.append(f'<tr><td colspan="{count}" class="{css_class.strip()}">{html.escape(row[0])}</td></tr>')
     out.append('<tr class="header">' + "".join(cell(c) for c in header) + "</tr>")
 
     for group_index, group in enumerate(groups):
