@@ -9,7 +9,7 @@
 - **CSVファイル（`csv/`）**: 成熟度モデルの定義本体です。編集・カスタマイズの起点となるデータソースです。
   - `observability-maturity-model.csv`: 6つの評価項目についてレベル1〜5の状態と具体例を定義したマスタデータ
   - `improvement-action-plan.csv`: 各レベルから次段階へ進むための改善アクション・活用アクション・注意点を定義したデータ
-- **PDFファイル（`pdf/`）**: 上記CSVを読みやすいレイアウトにまとめた閲覧用の成果物です。
+- **PDFファイル（`pdf/`）**: 上記CSVを読みやすいレイアウトにまとめた閲覧用の成果物です。`scripts/` のスクリプトでCSVから生成します。
 
 ## ✏️ CSVを編集する際の手順
 
@@ -29,7 +29,37 @@
 
 ## 🔄 PDFの更新について
 
-PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正となります。CSVを更新した場合は、対応するPDF（`pdf/`）も再生成しておくと、閲覧時にCSVとPDFの内容が食い違わずに済みます。
+PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正となります。PDFは直接編集せず、CSVを更新した場合は、次の手順で対応するPDF（`pdf/`）を再生成します。CSVとPDFの内容が食い違わずに済みます。
+
+### 必要なもの
+
+- macOS: PDFには、生成した環境のフォント（Hiragino Sans）が埋め込まれます。見た目をそろえるため、macOSで生成します。
+- Google Chrome: ヘッドレスの印刷機能でPDFにします。`/Applications/Google Chrome.app` にない場合は、環境変数 `CHROME` に実行ファイルのパスを指定します。
+- Python 3: 標準ライブラリだけで、PDFを生成します。
+- pypdf: PDFの確認にだけ使います。`pip install pypdf` でインストールします。
+
+### 手順
+
+1. PDFを再生成します。`pdf/` の2つのPDFを上書きします。
+
+    ```bash
+    python3 scripts/build_pdf.py
+    ```
+
+2. PDFの内容がCSVと一致していることを確認します。2つのPDFが、A4横の1ページに収まっていること、PDFから取り出した文字が、CSVの全セルを行の順に並べた文字と完全に一致することを確認します。
+
+    ```bash
+    python3 scripts/verify_pdf.py
+    ```
+
+3. 文字切れ・重なりがないことを、目視で確認します。PDFを画像にして、拡大して確認します。
+
+    ```bash
+    sips -s format png -Z 2600 pdf/observability-maturity-model.pdf --out /tmp/observability-maturity-model.png
+    sips -s format png -Z 2600 pdf/improvement-action-plan.pdf --out /tmp/improvement-action-plan.png
+    ```
+
+PDFは、A4横の1ページに収めます。列幅と文字サイズは、`scripts/build_pdf.py` の `TARGETS` で、ファイルごとに決めています。CSVの行を増やすなどして1ページに収まらなくなった場合は、`font_size` を下げるか `widths` を調整します。なお、ChromeはPDFに作成日時を入れるため、再生成のたびにファイルは完全には一致しません（内容とレイアウトは同じです）。
 
 ## 🏷️ バージョン管理
 
@@ -45,7 +75,7 @@ PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正と�
 
 ### バージョンの対象
 
-バージョンを上げる対象は、`csv/`、`pdf/`、およびモデルを説明するREADME.mdの記述の変更です（誤字脱字や表記ゆれの修正も含みます）。コントリビューションガイドやCHANGELOG.mdの整備、`.gitignore`などのリポジトリ運用のみの変更は、バージョンを上げず、CHANGELOG.mdにも記載しません。対象の変更を加えるときは、CHANGELOG.mdにも変更点を追記しておくと、各版の変更点を追えます。
+バージョンを上げる対象は、`csv/`、`pdf/`、およびモデルを説明するREADME.mdの記述の変更です（誤字脱字や表記ゆれの修正も含みます）。コントリビューションガイドやCHANGELOG.mdの整備、`.gitignore`や`scripts/`などのリポジトリ運用のみの変更は、バージョンを上げず、CHANGELOG.mdにも記載しません。対象の変更を加えるときは、CHANGELOG.mdにも変更点を追記しておくと、各版の変更点を追えます。
 
 ### バージョンの付与ルール
 
