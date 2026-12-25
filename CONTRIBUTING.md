@@ -37,7 +37,9 @@ PDFはCSVから生成される閲覧用の成果物で、CSVが唯一の正と�
 - Python 3: 標準ライブラリだけで、PDFを生成します。
 - pypdf: PDFの確認にだけ使います。`pip install pypdf` でインストールします。
 
-OSは問いません。ただし、PDFには、生成した環境の日本語フォントが埋め込まれます。現在の `pdf/` のPDFは、macOSのHiragino Sansで生成しています。OSやフォントが違うと文字の幅が変わり、1ページに収まらなくなることがあります。その場合は、手順2の確認で分かります。`scripts/build_pdf.py` の `font_size` や `widths` を調整してください。
+動作を確認しているのは、macOSです。WindowsとLinuxは、動作を確認していません。スクリプトは特定のOSに依存しない作りで、WindowsのChromeの標準のインストール先も探しますが、実機で試していないため、動かない場合があります。
+
+PDFには、生成した環境の日本語フォントが埋め込まれます。現在の `pdf/` のPDFは、macOSのHiragino Sansで生成しています。OSやフォントが違うと文字の幅が変わり、1ページに収まらなくなることがあります。その場合は、手順2の確認で分かります。`scripts/build_pdf.py` の `font_size` や `widths` を調整してください。
 
 ### 手順
 

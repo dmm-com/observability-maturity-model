@@ -12,6 +12,8 @@ Chrome は次の順で探す。見つからない場合は、環境変数 CHROME
     2. macOS・Windows の標準のインストール先の Google Chrome
     3. PATH 上の google-chrome・chromium など
 
+動作を確認しているのは macOS だけである。Windows と Linux は、実機で確認していない。
+
 PDFには、実行した環境のフォントが埋め込まれる。OS やフォントが違うと文字の幅が変わり、
 1ページに収まらないことがある。その場合は scripts/verify_pdf.py が検出する
 （CONTRIBUTING.md の「PDFの更新について」を参照）。
