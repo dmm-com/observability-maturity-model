@@ -61,7 +61,7 @@ TARGETS = {
         "column_colors": ["", "", "", ""],
     },
     "improvement-action-plan": {
-        "widths": [10, 7, 28, 28, 27],
+        "widths": [10, 6, 30, 28, 26],
         "font_size": 4.3,
         "row_colors": False,
         "column_colors": ["", "", "#c9daf8", "#d0e0e3", "#fce5cd"],
