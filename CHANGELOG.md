@@ -4,6 +4,11 @@
 
 各バージョンは、Gitタグおよび[GitHub Releases](https://github.com/dmm-com/observability-maturity-model/releases)と対応しています。日付は、対応するPRをmainへマージした日（v1.0.0は初回コミットの日）です。
 
+## [v1.4.1] - 2026-12-28
+
+- 成熟度モデルと改善アクションプランのPDFを再生成し、列幅を調整して本文の文字を大きくした。CSVの内容やレベルの判定基準に変更はない
+- macOSの「プレビュー」では「自動」など一部の語を検索できないため、PDF内の検索にはChromeのPDFビューアまたはAcrobatを推奨
+
 ## [v1.4.0] - 2026-12-24
 
 改善アクションプランの改善アクションを、成熟度モデルの各レベルの定義（説明）に合わせました。これまでは、到達先のレベルの定義と改善アクションが食い違っていたり、上のレベルの内容が下のレベルの改善アクションに置かれてレベルの順序が崩れていたりする箇所がありました。レベルの判定は成熟度モデルの説明に基づいて行うため、評価結果は変わらず、v1.3.0 以前の評価結果と比較できます。変わるのは、判定したレベルから次のレベルへ進むために示す施策です。
@@ -37,6 +42,7 @@
 
 - 初回公開（成熟度モデルと改善アクションプランのCSV・PDF）
 
+[v1.4.1]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.4.1
 [v1.4.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.3.0
 [v1.2.1]: https://github.com/dmm-com/observability-maturity-model/releases/tag/v1.2.1
